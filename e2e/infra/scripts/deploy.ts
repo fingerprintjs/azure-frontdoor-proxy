@@ -51,6 +51,7 @@ async function main() {
     }
 
     await removeResourceGroupAndWait(resourceGroup)
+    deleteTestInfo()
 
     throw error
   }

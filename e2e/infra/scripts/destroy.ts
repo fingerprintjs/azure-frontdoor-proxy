@@ -1,9 +1,14 @@
 import { removeResourceGroup } from '../resourceGroup.ts'
-import { deleteTestInfo, readTestInfo } from '../../shared/testInfo.ts'
+import { deleteTestInfo, safeReadTestInfo } from '../../shared/testInfo.ts'
 import { destroyTestInfo } from '../destroyTestInfo.ts'
 
 async function main() {
-  const testInfo = readTestInfo()
+  const testInfo = safeReadTestInfo()
+
+  if (!testInfo) {
+    console.info('No test info found, skipping infrastructure cleanup')
+    return
+  }
 
   for (const info of testInfo.tests) {
     await destroyTestInfo(info)
