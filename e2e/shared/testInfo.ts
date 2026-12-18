@@ -53,11 +53,11 @@ export function readTestInfo(): TestMetadata {
 }
 
 export function safeReadTestInfo(): TestMetadata | null {
-  try {
-    return readTestInfo()
-  } catch {
+  if (!fs.existsSync(filePath)) {
     return null
   }
+
+  return readTestInfo()
 }
 
 export function deleteTestInfo() {

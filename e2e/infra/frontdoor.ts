@@ -116,36 +116,35 @@ export async function provisionFrontDoor({
   assertIsTruthy(endpoint.hostName, 'endpoint.hostName is required')
 
   console.info('Created endpoints')
-  console.info('Creating route...')
+  console.info('Creating routes...')
 
-  await Promise.all([
-    cdnClient.routes.beginCreateAndWait(resourceGroup, profileName, endpoint.name, functionOrigin, {
-      originGroup: {
-        id: functionAppOriginGroup.id,
-      },
-      supportedProtocols: [KnownAFDEndpointProtocols.Http, KnownAFDEndpointProtocols.Https],
-      patternsToMatch: [`/${functionAppRoutePrefix}/*`, `/${functionAppRoutePrefix}`],
-      cacheConfiguration: {
-        queryStringCachingBehavior: KnownAfdQueryStringCachingBehavior.UseQueryString,
-      },
-      forwardingProtocol: KnownForwardingProtocol.MatchRequest,
-      linkToDefaultDomain: KnownLinkToDefaultDomain.Enabled,
-      httpsRedirect: KnownHttpsRedirect.Enabled,
-    }),
-    cdnClient.routes.beginCreateAndWait(resourceGroup, profileName, endpoint.name, websiteOrigin, {
-      originGroup: {
-        id: websiteOriginGroup.id,
-      },
-      supportedProtocols: [KnownAFDEndpointProtocols.Http, KnownAFDEndpointProtocols.Https],
-      patternsToMatch: ['/*'],
-      cacheConfiguration: {
-        queryStringCachingBehavior: KnownAfdQueryStringCachingBehavior.UseQueryString,
-      },
-      forwardingProtocol: KnownForwardingProtocol.MatchRequest,
-      linkToDefaultDomain: KnownLinkToDefaultDomain.Enabled,
-      httpsRedirect: KnownHttpsRedirect.Enabled,
-    }),
-  ])
+  // Create routes sequentially to avoid Azure Front Door control-plane conflicts on the same endpoint.
+  await cdnClient.routes.beginCreateAndWait(resourceGroup, profileName, endpoint.name, functionOrigin, {
+    originGroup: {
+      id: functionAppOriginGroup.id,
+    },
+    supportedProtocols: [KnownAFDEndpointProtocols.Http, KnownAFDEndpointProtocols.Https],
+    patternsToMatch: [`/${functionAppRoutePrefix}/*`, `/${functionAppRoutePrefix}`],
+    cacheConfiguration: {
+      queryStringCachingBehavior: KnownAfdQueryStringCachingBehavior.UseQueryString,
+    },
+    forwardingProtocol: KnownForwardingProtocol.MatchRequest,
+    linkToDefaultDomain: KnownLinkToDefaultDomain.Enabled,
+    httpsRedirect: KnownHttpsRedirect.Enabled,
+  })
+  await cdnClient.routes.beginCreateAndWait(resourceGroup, profileName, endpoint.name, websiteOrigin, {
+    originGroup: {
+      id: websiteOriginGroup.id,
+    },
+    supportedProtocols: [KnownAFDEndpointProtocols.Http, KnownAFDEndpointProtocols.Https],
+    patternsToMatch: ['/*'],
+    cacheConfiguration: {
+      queryStringCachingBehavior: KnownAfdQueryStringCachingBehavior.UseQueryString,
+    },
+    forwardingProtocol: KnownForwardingProtocol.MatchRequest,
+    linkToDefaultDomain: KnownLinkToDefaultDomain.Enabled,
+    httpsRedirect: KnownHttpsRedirect.Enabled,
+  })
 
   const url = `https://${endpoint.hostName}`
 

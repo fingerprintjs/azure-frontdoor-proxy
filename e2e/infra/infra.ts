@@ -1,5 +1,4 @@
 import type { TestInfo } from '../shared/testInfo.ts'
-import { removeResourceGroupAndWait } from './resourceGroup.ts'
 import { deployWebsite } from './website.ts'
 import { deployAppToTempStorage, getUpdatedDeployTemplate } from './tmpStorage.ts'
 import { deployFunctionApp, type FunctionAppDeploymentParameters } from './deployFunctionApp.ts'
@@ -28,7 +27,6 @@ export async function deployE2EInfrastructure({
 
   const cleanup = async () => {
     await Promise.all(cleanupFns.map((fn) => fn()))
-    await removeResourceGroupAndWait(resourceGroup)
   }
 
   try {
@@ -77,7 +75,7 @@ export async function deployE2EInfrastructure({
       },
     }
   } catch (error) {
-    console.error(`Error deploying resources: ${String(error)}`)
+    console.error('Error deploying resources:', error)
 
     await cleanup()
 

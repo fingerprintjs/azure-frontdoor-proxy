@@ -46,11 +46,21 @@ async function main() {
 
     await Promise.all(results.map((r) => r.waitForFrontDoor()))
   } catch (error) {
+    let allBlobsDeleted = true
+
     for (const result of results) {
-      await destroyTestInfo(result.testInfo)
+      const deleted = await destroyTestInfo(result.testInfo)
+
+      if (!deleted) {
+        allBlobsDeleted = false
+      }
     }
 
     await removeResourceGroupAndWait(resourceGroup)
+
+    if (allBlobsDeleted) {
+      deleteTestInfo()
+    }
 
     throw error
   }
