@@ -1,7 +1,7 @@
 import { HttpRequest, HttpResponse } from '@azure/functions'
 import { CustomerVariables } from '../../shared/customer-variables/CustomerVariables.ts'
 import { maybeObfuscateVariable } from '../../shared/customer-variables/maybeObfuscateVariable.ts'
-import { CustomerVariableName } from '../../shared/customer-variables/types.ts'
+import { CustomerVariableName, internalVariables } from '../../shared/customer-variables/types.ts'
 import { EnvVarInfo, StatusFormat, StatusInfo } from '../../shared/status.ts'
 import { isTruthy } from '../../shared/assert.ts'
 import { getIntegrationVersion } from '../../shared/version.ts'
@@ -13,16 +13,18 @@ export interface HandleStatusParams {
 
 async function getEnvInfo(customerVariables: CustomerVariables) {
   const infoArray: EnvVarInfo[] = await Promise.all(
-    Object.values(CustomerVariableName).map(async (variableType) => {
-      const value = await customerVariables.getVariable(variableType)
+    Object.values(CustomerVariableName)
+      .filter((variableType) => !internalVariables.has(variableType))
+      .map(async (variableType) => {
+        const value = await customerVariables.getVariable(variableType)
 
-      return {
-        envVarName: variableType,
-        value: maybeObfuscateVariable(variableType, value.value),
-        isSet: Boolean(value.value),
-        resolvedBy: value.resolvedBy,
-      }
-    })
+        return {
+          envVarName: variableType,
+          value: maybeObfuscateVariable(variableType, value.value),
+          isSet: Boolean(value.value),
+          resolvedBy: value.resolvedBy,
+        }
+      })
   )
 
   return infoArray

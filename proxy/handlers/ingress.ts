@@ -1,5 +1,4 @@
 import { HttpRequest, InvocationContext } from '@azure/functions'
-import { config } from '../utils/config.ts'
 import { prepareHeadersForIngressAPI } from '../utils/headers.ts'
 import { addTrafficMonitoringSearchParamsForIngressRequest } from '../utils/traffic.ts'
 import { getValidRegion, Region } from '../utils/region.ts'
@@ -14,6 +13,7 @@ export interface HandleIngressParams {
   httpRequest: HttpRequest
   logger: InvocationContext
   preSharedSecret?: string
+  ingressBaseHost: string
   suffix?: string
   requestType: RequestType
 }
@@ -24,6 +24,7 @@ export async function handleIngress({
   suffix,
   logger,
   preSharedSecret,
+  ingressBaseHost,
 }: HandleIngressParams) {
   switch (requestType) {
     // For V3 request, we need to prepend the INGRESS_CDN_PATH to the request path
@@ -42,7 +43,7 @@ export async function handleIngress({
 
   const region = httpRequest.query.get('region') ?? Region.us
 
-  const url = new URL(getIngressAPIHost(region))
+  const url = new URL(getIngressAPIHost(region, ingressBaseHost))
   if (isTruthy(suffix)) {
     url.pathname = suffix
   }
@@ -70,10 +71,10 @@ export async function handleIngress({
   return sendIngressRequest(httpRequest, headers, url, logger)
 }
 
-function getIngressAPIHost(region: string): string {
+function getIngressAPIHost(region: string, ingressBaseHost: string): string {
   const validRegion = getValidRegion(region)
 
   const prefix = validRegion === Region.us ? '' : `${validRegion}.`
 
-  return `https://${prefix}${config.ingressApi}`
+  return `https://${prefix}${ingressBaseHost}`
 }

@@ -141,4 +141,20 @@ describe('Handle status', () => {
         "
     `)
   })
+
+  it.each(['html', 'json'])('does not expose internal variables in %s', async (format) => {
+    const customerVariables = new CustomerVariables([
+      new EnvCustomerVariables({ [CustomerVariableName.IngressBaseHost]: 'ingress.test.com' }),
+    ])
+
+    const result = await handleStatus({
+      httpRequest: mockRequestGet('https://fp.domain.com', '/fpjs/status', { format }),
+      customerVariables,
+    })
+    const body = await result.text()
+
+    expect(body).toContain(CustomerVariableName.RoutePrefix)
+    expect(body).not.toContain(CustomerVariableName.IngressBaseHost)
+    expect(body).not.toContain('ingress.test.com')
+  })
 })

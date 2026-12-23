@@ -85,6 +85,13 @@
         "description": "Get result path (required only for JS Agent V3)"
       }
     },
+    "ingressBaseHost": {
+      "type": "string",
+      "defaultValue": "",
+      "metadata": {
+        "description": "For Fingerprint internal testing only. Leave empty."
+      }
+    },
     "maximumInstanceCount": {
       "type": "int",
       "defaultValue": 100,
@@ -306,6 +313,10 @@
             {
               "name": "fpjs_pre_shared_secret",
               "value": "[parameters('preSharedSecret')]"
+            },
+            {
+              "name": "fpjs_ingress_base_host",
+              "value": "[parameters('ingressBaseHost')]"
             },
             {
               "name": "RESOURCE_GROUP_NAME",
