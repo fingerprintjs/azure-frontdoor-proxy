@@ -37,6 +37,18 @@ You can invoke the function from your local environment using the [start command
 * Run `pnpm start` to run and debug the function locally via [Azure Functions Core Tools](https://learn.microsoft.com/en-us/azure/azure-functions/functions-develop-local).
 * You can run `pnpm emulate-storage` to locally emulate your Azure Storage account using [Azurite](https://learn.microsoft.com/en-us/azure/storage/common/storage-use-azurite?tabs=visual-studio). 
 
+### How to test against a custom ingress host
+
+By default, the integration sends requests to `api.fpjs.io`. To point a deployed function app to another host (for example, the staging environment), set the `fpjs_ingress_base_host` app setting. Use a host, not a URL:
+```
+fpjs_ingress_base_host: your.api.net
+```
+
+* For new deployments, pass the host as the `ingressBaseHost` parameter of the `azuredeploy.json` template.
+* For existing deployments, change the app setting directly. Deploying the template again resets it to the `ingressBaseHost` value.
+* Requests with `region=eu` or `region=ap` go to `eu.<host>` and `ap.<host>`.
+
+This setting is only for internal testing. Don't use it in production.
 
 ### Code style
 

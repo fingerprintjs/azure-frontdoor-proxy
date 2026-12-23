@@ -24,6 +24,12 @@ export const getRoutePrefix = async (variables: CustomerVariables) =>
     .then(extractVariable)
     .then((v) => v ?? '')
 
+export const getIngressBaseHost = async (variables: CustomerVariables) =>
+  variables
+    .getVariable(CustomerVariableName.IngressBaseHost)
+    .then(extractVariable)
+    .then((v) => v ?? '')
+
 const getAgentDownloadPath = async (variables: CustomerVariables) =>
   variables.getVariable(CustomerVariableName.AgentDownloadPath).then(extractVariable)
 

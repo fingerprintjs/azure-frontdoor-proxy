@@ -5,6 +5,7 @@ const defaultCustomerVariables = {
   [CustomerVariableName.GetResultPath]: 'resultId',
   [CustomerVariableName.PreSharedSecret]: null,
   [CustomerVariableName.AgentDownloadPath]: 'agent',
+  [CustomerVariableName.IngressBaseHost]: __ingress_api__,
 } satisfies Readonly<Record<CustomerVariableName, CustomerVariableValue>>
 
 export function getDefaultCustomerVariable(variable: CustomerVariableName): CustomerVariableValue {

@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest'
 import { CustomerVariables } from './CustomerVariables.ts'
 import { EnvCustomerVariables } from './EnvCustomerVariables.ts'
-import { getAgentDownloadUri, getResultUri, getStatusUri } from './selectors.ts'
+import { getAgentDownloadUri, getIngressBaseHost, getResultUri, getStatusUri } from './selectors.ts'
 import { CustomerVariableName } from './types.ts'
 
 describe('customer variables selectors', () => {
@@ -14,6 +14,7 @@ describe('customer variables selectors', () => {
         [CustomerVariableName.AgentDownloadPath]: 'greiodsfkljlds',
         [CustomerVariableName.RoutePrefix]: 'eifjdsnmzxcn',
         [CustomerVariableName.GetResultPath]: 'eiwflsdkadlsjdsa',
+        [CustomerVariableName.IngressBaseHost]: 'ingress.test.com',
       }
 
       const customerVariables = getHeaderCustomerVariables(env)
@@ -21,6 +22,7 @@ describe('customer variables selectors', () => {
       expect(await getAgentDownloadUri(customerVariables)).toBe('eifjdsnmzxcn/greiodsfkljlds')
       expect(await getResultUri(customerVariables)).toBe('eifjdsnmzxcn/eiwflsdkadlsjdsa')
       expect(await getStatusUri(customerVariables)).toBe('eifjdsnmzxcn/status')
+      expect(await getIngressBaseHost(customerVariables)).toBe('ingress.test.com')
     })
 
     test('with empty env', async () => {
@@ -29,6 +31,13 @@ describe('customer variables selectors', () => {
       expect(await getAgentDownloadUri(customerVariables)).toBe('fpjs/agent')
       expect(await getResultUri(customerVariables)).toBe('fpjs/resultId')
       expect(await getStatusUri(customerVariables)).toBe('fpjs/status')
+      expect(await getIngressBaseHost(customerVariables)).toBe('api.fpjs.io')
+    })
+
+    test('with empty ingress host, as set by the default ARM template parameter', async () => {
+      const customerVariables = getHeaderCustomerVariables({ [CustomerVariableName.IngressBaseHost]: '' })
+
+      expect(await getIngressBaseHost(customerVariables)).toBe('api.fpjs.io')
     })
   })
 })

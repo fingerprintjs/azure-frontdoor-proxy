@@ -6,6 +6,7 @@ import { handleStatus } from './handlers/status.ts'
 import { removeTrailingSlashes } from '../shared/routing.ts'
 import {
   getAgentDownloadUri,
+  getIngressBaseHost,
   getPreSharedSecret,
   getResultUri,
   getRoutePrefix,
@@ -70,6 +71,7 @@ export const proxyFn = async (req: HttpRequest, context: InvocationContext): Pro
         httpRequest: req,
         logger: context,
         preSharedSecret: await getPreSharedSecret(customerVariables),
+        ingressBaseHost: await getIngressBaseHost(customerVariables),
         suffix: path,
         requestType: 'agentV3',
       })
@@ -84,6 +86,7 @@ export const proxyFn = async (req: HttpRequest, context: InvocationContext): Pro
         httpRequest: req,
         logger: context,
         preSharedSecret: await getPreSharedSecret(customerVariables),
+        ingressBaseHost: await getIngressBaseHost(customerVariables),
         suffix,
         requestType: 'ingressV3',
       })
@@ -102,6 +105,7 @@ export const proxyFn = async (req: HttpRequest, context: InvocationContext): Pro
           httpRequest: req,
           logger: context,
           preSharedSecret: await getPreSharedSecret(customerVariables),
+          ingressBaseHost: await getIngressBaseHost(customerVariables),
           suffix: stripRoutePrefix(path, await getRoutePrefix(customerVariables)),
           requestType: 'v4',
         })
